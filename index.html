@@ -5,22 +5,38 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mario Jump</title>
+
     <link rel="stylesheet" href="css/style.css">
-    <script src="js/script.js" defer></script>
 </head>
 
 <body>
 
     <div class="game-board">
+
         <div class="score">0</div>
-        <button class="restart-button" onclick="restartGame()">RESTART</button>
+        <div class="coins">🪙 0</div>
+
+        <button class="restart-button" onclick="restartGame()">
+            RESTART
+        </button>
 
         <img src="imagens/clouds (1).png" class="clouds">
+
         <img src="imagens/mario.png" class="mario">
+
         <img src="imagens/pipe.png" class="pipe">
+
+        <img src="imagens/canhao mario.png" class="bullet">
+
+        <div class="coin"></div>
+
         <img src="imagens/pngwing.com.jpg" class="mario-win">
+
     </div>
+
     <div class="ground"></div>
+
+    <script src="js/script.js"></script>
 
 </body>
 

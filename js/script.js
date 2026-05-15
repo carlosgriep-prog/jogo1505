@@ -1,89 +1,160 @@
-const mario = document.querySelector(".mario");
-const pipe = document.querySelector(".pipe");
-const scoreElement = document.querySelector(".score");
-const marioWinImage = document.querySelector(".mario-win");
-const restartBtn = document.querySelector(".restart-button");
+const mario = document.querySelector('.mario');
+const pipe = document.querySelector('.pipe');
+const bullet = document.querySelector('.bullet');
+const coin = document.querySelector('.coin');
 
-let count = 0;
+const scoreElement = document.querySelector('.score');
+const coinsElement = document.querySelector('.coins');
+
+const restartBtn = document.querySelector('.restart-button');
+const marioWinImage = document.querySelector('.mario-win');
+
+let score = 0;
+let coins = 0;
 let gameActive = true;
-let pipeSpeed = 1.5;
-let pendingSpeedChange = false;
 
-const restartGame = () => {
-  window.location.reload();
-};
+function restartGame() {
+    location.reload();
+}
 
 const jump = () => {
-  if (gameActive) {
-    mario.classList.add("jump");
-    setTimeout(() => {
-      mario.classList.remove("jump");
-    }, 500);
-  }
+
+    if (!gameActive) return;
+
+    if (!mario.classList.contains('jump')) {
+
+        mario.classList.add('jump');
+
+        setTimeout(() => {
+            mario.classList.remove('jump');
+        }, 500);
+    }
 };
 
-const scoreCounter = setInterval(() => {
-  if (gameActive) {
-    count++;
-    scoreElement.innerHTML = count;
+document.addEventListener('keydown', (event) => {
 
-    if (count % 100 === 0 && pipeSpeed > 0.13) {
-      pendingSpeedChange = true;
+    // PULAR
+    if (event.code === 'Space') {
+        jump();
     }
 
-    if (count >= 500) {
-      winGame();
-    }
-  }
-}, 100);
+    // AGACHAR
+    if (event.key.toLowerCase() === 's') {
 
-pipe.addEventListener("animationiteration", () => {
-  if (pendingSpeedChange && gameActive) {
-    pipeSpeed -= 0.1;
-    pipe.style.animationDuration = `${pipeSpeed}s`;
-    pendingSpeedChange = false;
-    console.log(`Nova velocidade: ${pipeSpeed.toFixed(1)}s`);
-  }
+        mario.classList.add('crouch');
+
+        mario.src = 'imagens/marioagaixado.png';
+    }
 });
 
-const winGame = () => {
-  gameActive = false;
-  clearInterval(scoreCounter);
-  clearInterval(loop);
-  mario.style.display = "none";
-  pipe.style.display = "none";
-  marioWinImage.style.display = "block";
-  restartBtn.style.display = "block";
-};
+document.addEventListener('keyup', (event) => {
+
+    if (event.key.toLowerCase() === 's') {
+
+        mario.classList.remove('crouch');
+
+        mario.src = 'imagens/mario.png';
+    }
+});
+
+const scoreLoop = setInterval(() => {
+
+    if (gameActive) {
+
+        score++;
+
+        scoreElement.innerHTML = score;
+
+        // VITÓRIA
+        if (score >= 500) {
+
+            gameActive = false;
+
+            mario.style.display = 'none';
+            pipe.style.display = 'none';
+            bullet.style.display = 'none';
+            coin.style.display = 'none';
+
+            marioWinImage.style.display = 'block';
+
+            restartBtn.style.display = 'block';
+        }
+    }
+
+}, 100);
 
 const loop = setInterval(() => {
-  const pipePosition = pipe.offsetLeft;
-  const marioPosition = +window
-    .getComputedStyle(mario)
-    .bottom.replace("px", "");
 
-  if (
-    gameActive &&
-    pipePosition <= 120 &&
-    pipePosition > 0 &&
-    marioPosition < 80
-  ) {
-    gameActive = false;
+    const pipePosition = pipe.offsetLeft;
+    const bulletPosition = bullet.offsetLeft;
+    const coinPosition = coin.offsetLeft;
 
-    pipe.style.animation = "none";
-    pipe.style.left = `${pipePosition}px`;
+    const marioPosition = +window
+        .getComputedStyle(mario)
+        .bottom.replace('px', '');
 
-    mario.style.animation = "none";
-    mario.style.bottom = `${marioPosition}px`;
-    mario.src = "imagens/game-over.png";
-    mario.style.width = "75px";
-    mario.style.marginLeft = "50px";
+    // COLISÃO CANO
+    if (
+        pipePosition <= 120 &&
+        pipePosition > 0 &&
+        marioPosition < 80
+    ) {
 
-    clearInterval(scoreCounter);
-    clearInterval(loop);
-    restartBtn.style.display = "block";
-  }
+        gameOver();
+    }
+
+    // COLISÃO BALA
+    if (
+        bulletPosition <= 100 &&
+        bulletPosition > 0 &&
+        marioPosition < 50 &&
+        !mario.classList.contains('crouch')
+    ) {
+
+        gameOver();
+    }
+
+    // PEGAR MOEDA
+    if (
+        coinPosition <= 120 &&
+        coinPosition > 0 &&
+        marioPosition > 50
+    ) {
+
+        coins++;
+
+        coinsElement.innerHTML = `🪙 ${coins}`;
+
+        coin.style.display = 'none';
+
+        setTimeout(() => {
+
+            coin.style.display = 'block';
+
+        }, 2000);
+    }
+
 }, 10);
 
-document.addEventListener("keydown", jump);
-document.addEventListener("touchstart", jump);
+function gameOver() {
+
+    gameActive = false;
+
+    pipe.style.animation = 'none';
+    bullet.style.animation = 'none';
+    coin.style.animation = 'none';
+
+    const pipePosition = pipe.offsetLeft;
+
+    pipe.style.left = `${pipePosition}px`;
+
+    mario.src = 'imagens/game-over.png';
+
+    mario.style.width = '75px';
+    mario.style.marginLeft = '50px';
+
+    clearInterval(loop);
+    clearInterval(scoreLoop);
+
+    restartBtn.style.display = 'block';
+}
